@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use SkyTrAIner, please cite it as below."
+title: "SkyTrAIner: Guide the drone with your hands"
+type: software
+authors:
+  - family-names: Sivenas
+    given-names: Tryfon
+    orcid: "https://orcid.org/0000-0002-4253-716X"
+    affiliation: "National and Kapodistrian University of Athens"
+repository-code: "https://github.com/tryfonsivenas/SkyTrAIner"
+license: MIT
+version: 0.3.0
+date-released: 2026-12-10
+abstract: >-
+  A free, offline Windows app for classrooms in which students teach a DJI Tello
+  drone their own hand gestures with AI, test them, and fly. The app learns from
+  the 21 hand keypoints found by MediaPipe and passes every command through a
+  chain of checks (hand in view, confidence, stable frames, the student's own
+  test, and a safety envelope).
+keywords:
+  - educational drones
+  - DJI Tello
+  - gesture recognition
+  - machine learning in education
+  - human-drone interaction
+  - AI literacy

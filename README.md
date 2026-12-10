@@ -106,20 +106,22 @@ same movement in 4 frames in a row, the movement passed the student's
 test, and the move keeps the drone inside the safety box.
 
 **Evaluation.** We replayed two-second camera streams of real people from
-the HaGRID v2 dataset through the app's decision rule (179 adults with
-enough photos for 20 examples per movement). With 20 examples per movement
-and each person's own model, the first command the drone receives is the
-right one in a median of 100% of streams (mean 98.8%) and a wrong one in
-0.4% (mean). In streams with a relaxed hand or no hand, 4.5% of streams
-still gave a command (mean), and 25% of people had at least one such
-command. Version 0.2 learned from MobileNetV2 image features instead of
-keypoints; on the same streams it gave the right command in 78.8% (mean),
-which is why version 0.3 learns from keypoints. The scripts in
-`evaluation/` reproduce every number.
+the HaGRID v2 dataset through the app's full decision rule, with the
+student's test (179 adults with enough photos for 20 examples per
+movement; the safety box is not part of this benchmark). With 20 examples
+per movement and each person's own model, the first command is the
+intended one in a median of 100% of streams (mean 98.7%) and a wrong one
+in 0.4% (mean). In streams with a relaxed hand or no hand, 4.1% of streams
+still gave a command (mean), mostly with a relaxed hand, and 25% of people
+had at least one such command. Version 0.2 learned from MobileNetV2 image
+features instead of keypoints; on the same streams and with the same rule
+it gave the intended command in 66.8% (mean), which is why version 0.3
+learns from keypoints. The scripts in `evaluation/` reproduce every number
+(`python evaluation/run_benchmark.py` and `--features landmarks`).
 
 ## For developers
 
-The app is Python (PySide6, ONNX Runtime, MediaPipe, djitellopy).
+The app is Python (PySide6, MediaPipe, djitellopy); ONNX Runtime is used only by the evaluation.
 Building the Windows exe from source is described in [BUILD.md](BUILD.md).
 The code also has a command-line interface (`python -m tello_gesture`) and
 a test suite (`pytest`).

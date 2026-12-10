@@ -18,6 +18,19 @@ Changes from run_eval.py / run_streams.py (first version), after an outside revi
    intervals (over people, not over streams) for the paired differences
    between settings.
 
+Version 3 (--design nested, the default) after a second review:
+
+6. One split per person, made for 20 examples. The 5 and 10 training photos are
+   the first 5 and 10 of those 20, and the student's test, the later-use data
+   and all streams are the same for 5, 10 and 20 examples, for the same people.
+7. Unwanted commands are also scored on "nothing" streams of one kind only:
+   a relaxed hand, or no hand (background).
+8. bench_readiness*.csv: for every person and movement, the decision of the
+   student's test against how the movement really does in later use before any
+   blocking (setting D, own later-use streams, the same 60% / 10% rule).
+Bootstrap: 2,000 resamples of people, percentile intervals, seed 5.
+--design independent reproduces version 2.
+
 It reuses the features cached by run_eval.py (no GPU, no images needed):
     python evaluation/run_benchmark.py
 Outputs in evaluation/results/: bench_per_person.csv, bench_per_movement.csv,
@@ -188,6 +201,10 @@ def main():
     ap.add_argument("--shots", default="5,10,20")
     ap.add_argument("--scale", type=float, default=3.0)
     ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--design", choices=["nested", "independent"], default="nested",
+                    help="nested (v3, the paper): one split per person with 20 examples, the 5 and 10 "
+                         "training photos taken from the 20, the same test data and streams for all three; "
+                         "independent (v2): a new split for each number of examples")
     ap.add_argument("--students", type=int, default=None)
     ap.add_argument("--features", choices=["image", "landmarks"], default="image",
                     help="image: MobileNetV2 features (the app); landmarks: MediaPipe keypoints (comparison)")
@@ -237,50 +254,79 @@ def main():
                 t_pools[c].append(ii)
 
     shots_list = [int(x) for x in a.shots.split(",")]
-    per_person, per_move, frames_rows = [], [], []
+    maxs = max(shots_list)
+    per_person, per_move, frames_rows, readiness_rows = [], [], [], []
     eligible = defaultdict(set)
     t0 = time.time()
+
+    def prepare(idx, si, shots):
+        """Split by photo and build the fixed streams. Returns None if too few photos."""
+        rng = np.random.default_rng([a.seed, si, shots])
+        sp = split_by_photo(idx, labels, paths, none_id, shots, rng, gids)
+        if sp is None:
+            return None
+        pidx, pcls = {}, {}
+        for name in ("check", "own"):
+            ii = np.concatenate([np.asarray(sp[name][c], int) for c in range(len(classes)) if sp[name].get(c)])
+            pos = {int(i): j for j, i in enumerate(ii)}
+            pidx[name] = ii
+            pcls[name] = {c: np.array([pos[int(i)] for i in sp[name][c]]) for c in range(len(classes)) if sp[name].get(c)}
+        srng = np.random.default_rng([a.seed, si, shots, 1])
+        chk = {c: [pl[make_stream(len(pl), srng)] for _ in range(60)] for c, pl in pcls["check"].items()}
+        own = {c: [pl[make_stream(len(pl), srng)] for _ in range(a.streams)] for c, pl in pcls["own"].items()}
+        oth = {}
+        for c, pls in t_pools.items():
+            lst = []
+            for _ in range(a.streams):
+                pl = pls[int(srng.integers(len(pls)))]
+                lst.append(pl[make_stream(len(pl), srng)])
+            oth[c] = lst
+        # v3: "nothing" streams of one kind only (relaxed hand / no hand), for the split of
+        # unwanted commands; their own random generator, so the streams above stay as in v2
+        krng = np.random.default_rng([a.seed, si, shots, 2])
+        pure = {}
+        nn = pcls["own"].get(none_id, np.array([], int))
+        for kname in ("relaxed_hand", "background"):
+            pl = np.array([j for j in nn if kind[pidx["own"][j]] == kname], int)
+            if len(pl):
+                pure[kname] = [pl[make_stream(len(pl), krng)] for _ in range(a.streams)]
+        return dict(sp=sp, pidx=pidx, chk=chk, own=own, oth=oth, pure=pure)
+
     for si, st in enumerate(students):
         idx = np.where(ok & (person == st))[0]
+        base = prepare(idx, si, maxs) if a.design == "nested" else None
+        if a.design == "nested" and base is None:
+            continue
         for shots in shots_list:
-            rng = np.random.default_rng([a.seed, si, shots])
-            sp = split_by_photo(idx, labels, paths, none_id, shots, rng, gids)
-            if sp is None:
-                continue
+            if a.design == "nested":
+                # the same people, the same test data and streams for every number of examples;
+                # the 5 training photos are among the 10, and the 10 among the 20
+                pr = base
+                tr = np.concatenate([np.asarray(base["sp"]["train"][c][:shots], int) for c in range(len(classes))])
+            else:
+                pr = prepare(idx, si, shots)
+                if pr is None:
+                    continue
+                tr = np.concatenate([pr["sp"]["train"][c] for c in range(len(classes))])
             eligible[shots].add(st)
-            tr = np.concatenate([sp["train"][c] for c in range(len(classes))])
             head = Head(feats.shape[1], len(classes), seed=si).fit(feats[tr], labels[tr], seed=si)
 
-            # pools and fixed streams (common random numbers for all settings)
             pools = {}
             for name in ("check", "own"):
-                ii = np.concatenate([np.asarray(sp[name][c], int) for c in range(len(classes)) if sp[name].get(c)])
-                P = head.predict(feats[ii]); pos = {int(i): j for j, i in enumerate(ii)}
-                cls = {c: np.array([pos[int(i)] for i in sp[name][c]]) for c in range(len(classes)) if sp[name].get(c)}
-                pools[name] = (P, hand[ii], labels[ii], kind[ii], cls)
-            srng = np.random.default_rng([a.seed, si, shots, 1])
-            n_chk = 60
-            chk_streams = {c: [pl[make_stream(len(pl), srng)] for _ in range(n_chk)]
-                           for c, pl in pools["check"][4].items()}
-            own_streams = {c: [pl[make_stream(len(pl), srng)] for _ in range(a.streams)]
-                           for c, pl in pools["own"][4].items()}
-            oth_streams = {}
-            for c, pls in t_pools.items():
-                lst = []
-                for _ in range(a.streams):
-                    pl = pls[int(srng.integers(len(pls)))]
-                    lst.append(pl[make_stream(len(pl), srng)])
-                oth_streams[c] = lst
+                ii = pr["pidx"][name]
+                pools[name] = (head.predict(feats[ii]), hand[ii], labels[ii], kind[ii])
+            chk_streams, own_streams, oth_streams = pr["chk"], pr["own"], pr["oth"]
             Pt = head.predict(Xt)
 
             # per-frame metrics (same split)
-            for test, (P, H, Y, K) in {"own": pools["own"][:4], "others": (Pt, Ht, Yt, Kt)}.items():
+            for test, (P, H, Y, K) in {"own": pools["own"], "others": (Pt, Ht, Yt, Kt)}.items():
                 for name, th, gate in FRAME_SETTINGS:
                     if gate and not has_gate:
                         continue
                     frames_rows.append(dict(person=st, shots=shots, test=test, setting=name,
                                             **frame_metrics(P, Y, H, K, none_id, th, gate)))
 
+            later = None
             for name, s in SETTINGS:
                 if s["gate"] and not has_gate:
                     continue
@@ -292,8 +338,32 @@ def main():
                                               "others": (Pt, Ht, oth_streams)}.items():
                     fired = run_setting(P, H, streams, none_id, s["th"], s["k"], s["gate"], blocked)
                     r = rates(fired, none_id)
+                    extra = {}
+                    if test == "own":
+                        for kname, sts in pr["pure"].items():
+                            fk = run_setting(P, H, {none_id: sts}, none_id, s["th"], s["k"], s["gate"], blocked)
+                            extra["false_" + kname] = 1 - fk[none_id][-1] / len(sts)
                     per_person.append(dict(person=st, shots=shots, test=test, setting=name,
-                                           blocked=len(blocked), any_false=int(r["false_n"] > 0), **r))
+                                           blocked=len(blocked), any_false=int(r["false_n"] > 0), **r,
+                                           false_relaxed_hand=extra.get("false_relaxed_hand", float("nan")),
+                                           false_no_hand=extra.get("false_background", float("nan"))))
+                    if test == "own" and name.startswith("D"):
+                        # how each movement really does in later use, before any blocking,
+                        # judged with the same rule as the student's test
+                        later = {}
+                        for g in gids:
+                            if g not in fired:
+                                continue
+                            n = sum(fired[g].values())
+                            hit = fired[g][g] / n
+                            others = [c for c in fired if c != g]
+                            intr = sum(fired[c][g] for c in others) / max(1, sum(sum(fired[c].values()) for c in others))
+                            later[g] = (hit >= 0.6 and intr <= 0.10, hit, intr)
+                    if test == "own" and name.startswith("E") and later is not None:
+                        for g, (rel, hit, intr) in later.items():
+                            readiness_rows.append(dict(person=st, shots=shots, movement=classes[g],
+                                                       blocked=int(g in blocked), reliable_later=int(rel),
+                                                       later_hit=round(hit, 4), later_intrusion=round(intr, 4)))
                     if test == "own":
                         for c, cnt in fired.items():
                             if c == none_id:
@@ -313,20 +383,21 @@ def main():
     def write(path, rows):
         if not rows:
             return
-        keys = list(rows[0].keys())
+        keys = list(dict.fromkeys(k for r in rows for k in r))
         with open(path, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=keys); w.writeheader(); w.writerows(rows)
 
-    tag = "" if a.features == "image" else "_landmarks"
+    tag = ("" if a.features == "image" else "_landmarks") + ("_v3" if a.design == "nested" else "")
     for r in per_person + per_move + frames_rows:
         r["features"] = a.features
     write(OUT / f"bench_per_person{tag}.csv", per_person)
     write(OUT / f"bench_per_movement{tag}.csv", per_move)
     write(OUT / f"bench_frames{tag}.csv", frames_rows)
+    write(OUT / f"bench_readiness{tag}.csv", readiness_rows)
 
     brng = np.random.default_rng(5)
     summ = []
-    metrics = ["correct", "wrong", "missed", "false"]
+    metrics = ["correct", "wrong", "missed", "false", "false_relaxed_hand", "false_no_hand"]
     for subset in ("all", "common"):
         grp = defaultdict(list)
         for r in per_person:
@@ -339,6 +410,8 @@ def main():
                      blocked_mean=round(float(np.mean([r["blocked"] for r in rs])), 2))
             for m in metrics:
                 v = np.array([r[m] for r in rs], float); v = v[~np.isnan(v)]
+                if len(v) == 0:
+                    continue
                 d[m + "_median"] = round(float(np.median(v)), 3)
                 d[m + "_q1"] = round(float(np.percentile(v, 25)), 3)
                 d[m + "_q3"] = round(float(np.percentile(v, 75)), 3)
@@ -361,11 +434,12 @@ def main():
     diffs = []
     idx = {(r["person"], r["shots"], r["test"], r["setting"]): r for r in per_person}
     pairs = [("A model alone", "E + student's test"), ("A model alone", "D + hand detector"),
-             ("D + hand detector", "E + student's test")]
+             ("D + hand detector", "E + student's test"), ("A model alone", "B + confidence 0.70"),
+             ("B + confidence 0.70", "E + student's test")]
     for shots in shots_list:
         for test in ("own", "others"):
             for s1, s2 in pairs:
-                for m in metrics:
+                for m in ["correct", "wrong", "missed", "false"]:
                     x = [idx[(p, shots, test, s2)][m] - idx[(p, shots, test, s1)][m]
                          for p in eligible[shots] if (p, shots, test, s1) in idx and (p, shots, test, s2) in idx]
                     mean, lo, hi = boot_ci(x, brng)

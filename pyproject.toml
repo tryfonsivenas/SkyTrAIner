@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skytrainer"
-version = "0.3.0"
+version = "0.3.1"
 description = "SkyTrAIner: students use AI to teach a DJI Tello to follow their hand gestures"
 readme = "README.md"
 requires-python = ">=3.9"

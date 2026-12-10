@@ -9,7 +9,7 @@ authors:
     affiliation: "National and Kapodistrian University of Athens"
 repository-code: "https://github.com/tryfonsivenas/SkyTrAIner"
 license: MIT
-version: 0.3.0
+version: 0.3.1
 date-released: 2026-12-10
 abstract: >-
   A free, offline Windows app for classrooms in which students teach a DJI Tello

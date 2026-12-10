@@ -135,7 +135,11 @@ docs/                 pictures for this page
 ## Citation
 
 A paper describing SkyTrAIner and its technical evaluation is in
-preparation. Until then, please cite this repository.
+preparation. Until then, please cite the software:
+
+Sivenas, T. (2026). *SkyTrAIner: Guide the drone with your hands*
+(Version 0.3.1) [Computer software]. Zenodo.
+https://doi.org/10.5281/zenodo.25064406
 
 ## Author
 

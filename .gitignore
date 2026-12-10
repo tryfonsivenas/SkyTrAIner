@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+logs/
+*.egg-info/
+.venv/
+.DS_Store
+data/
+reports/
+tello_gesture/assets/*.onnx
+tello_gesture/assets/*.task
+build/
+dist/
+release/

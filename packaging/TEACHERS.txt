@@ -1,0 +1,70 @@
+﻿SKYTRAINER: ΟΔΗΓΙΕΣ ΓΙΑ ΕΚΠΑΙΔΕΥΤΙΚΟΥΣ
+==========================================
+
+Τι χρειάζεστε
+- Ένα laptop με Windows 10 ή 11 και κάμερα.
+- Ένα DJI Tello με φορτισμένη μπαταρία.
+- Ελεύθερο χώρο περίπου 4 x 4 μέτρα, μακριά από παιδιά και εμπόδια.
+
+Πρώτη φορά (μία φορά ανά υπολογιστή)
+1. Αποσυμπιέστε το zip (δεξί κλικ, "Εξαγωγή όλων"). Μην το ανοίγετε μέσα από το zip.
+2. Ανοίξτε τον φάκελο SkyTrAIner και κάντε διπλό κλικ στο SkyTrAIner.exe.
+3. Αν τα Windows δείξουν "Τα Windows προστάτευσαν τον υπολογιστή σας":
+   πατήστε "Περισσότερες πληροφορίες" και μετά "Εκτέλεση οπωσδήποτε".
+4. Την πρώτη φορά που θα συνδεθείτε στο drone, τα Windows ίσως ρωτήσουν για το
+   τείχος προστασίας (firewall). Τσεκάρετε ΚΑΙ τα δύο κουτάκια (ιδιωτικά και
+   δημόσια δίκτυα) και πατήστε "Να επιτρέπεται". Χωρίς αυτό το drone δεν απαντά.
+
+Κάθε μάθημα
+1. Ανοίξτε το SkyTrAIner.exe. Οι μαθητές ξεκινούν από το βήμα "Μάθε":
+   δείχνουν μια κίνηση του χεριού για κάθε εντολή (τουλάχιστον 20 παραδείγματα
+   η καθεμία, και 20 για το "Τίποτα") και πατούν "Μάθε!".
+2. Στο βήμα "Δοκίμασε" βλέπουν τι καταλαβαίνει το μοντέλο και κάνουν το τεστ.
+   Όσες κινήσεις βγουν κόκκινες δεν θα δίνουν εντολές στο drone.
+3. Στο βήμα "Πέτα" δοκιμάζουν πρώτα το εικονικό drone (χωρίς κίνδυνο).
+4. Για το αληθινό drone: ανάψτε το Tello, συνδέστε το laptop στο Wi-Fi
+   TELLO-xxxxxx (δεν έχει internet, είναι κανονικό), επιλέξτε "Αληθινό Tello"
+   και "Σύνδεση".
+5. ΣΤΟΠ: το μεγάλο κόκκινο κουμπί ή τα πλήκτρα Space ή Esc. Οι κινητήρες
+   σβήνουν αμέσως και το drone πέφτει από το ύψος που βρίσκεται (το Tello
+   είναι ελαφρύ, αλλά μην πετάτε πάνω από κεφάλια). Για ήπια προσγείωση
+   πατήστε "Προσγείωση".
+
+Ασφάλεια
+- Το drone πετά μόνο μέσα σε ένα νοητό κουτί και κάτω από ένα ύψος. Μπορείτε να
+  τα αλλάξετε από το γρανάζι (Για εκπαιδευτικούς).
+- Ένας ενήλικας κρατά πάντα το ΣΤΟΠ. Πετάτε μόνο με προφυλακτήρες ελίκων.
+
+Αν κάτι δεν δουλεύει
+- "Δεν βρίσκω κάμερα": κλείστε άλλα προγράμματα που χρησιμοποιούν την κάμερα
+  (Teams, Zoom) και πατήστε "Ξανά".
+- Το drone δεν συνδέεται: ελέγξτε ότι το laptop είναι στο Wi-Fi TELLO-xxxxxx
+  και ότι επιτρέψατε το πρόγραμμα στο firewall (βήμα 4 παραπάνω).
+- Τα αρχεία πτήσης και το τελευταίο μοντέλο αποθηκεύονται στο
+  %APPDATA%\SkyTrAIner
+
+
+SKYTRAINER: TEACHER INSTRUCTIONS
+===================================
+
+You need: a Windows 10/11 laptop with a camera, a DJI Tello with a charged
+battery, and about 4 x 4 m of clear space.
+
+First time on a computer
+1. Unzip (right click, "Extract all"). Do not run it from inside the zip.
+2. Open the SkyTrAIner folder and double-click SkyTrAIner.exe.
+3. If Windows says "Windows protected your PC": click "More info", then "Run anyway".
+4. The first time you connect to the drone, Windows may ask about the firewall.
+   Tick BOTH boxes (private and public networks) and click "Allow".
+
+Each lesson
+1. Open SkyTrAIner.exe. Students start at "Teach": one hand movement per
+   command (at least 20 examples each, and 20 for "Nothing"), then "Learn!".
+2. "Test" shows what the model understands, and the quiz. Red movements will
+   not command the drone.
+3. "Fly": try the virtual drone first.
+4. Real drone: switch the Tello on, connect the laptop to the TELLO-xxxxxx
+   Wi-Fi (no internet, that is normal), choose "Real Tello" and "Connect".
+5. STOP: the big red button, or Space or Esc. The motors switch off at once
+   and the drone drops from where it is (the Tello is light, but never fly
+   over heads). For a gentle landing press "Land".

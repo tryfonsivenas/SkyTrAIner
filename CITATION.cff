@@ -7,6 +7,7 @@ authors:
     given-names: Tryfon
     orcid: "https://orcid.org/0000-0002-4253-716X"
     affiliation: "National and Kapodistrian University of Athens"
+doi: 10.5281/zenodo.25064406
 repository-code: "https://github.com/tryfonsivenas/SkyTrAIner"
 license: MIT
 version: 0.3.1

@@ -1,5 +1,7 @@
 # SkyTrAIner
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25064406.svg)](https://doi.org/10.5281/zenodo.25064406)
+
 **Guide the drone with your hands.** Teach it, then fly it.
 
 SkyTrAIner is a free classroom app in which students use artificial
